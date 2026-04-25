@@ -597,7 +597,7 @@ Phase 7 — التوثيق ✦
 
 ```bash
 # 1. استنساخ المشروع
-git clone https://github.com/YOUR_USERNAME/library-system-from-scratch.git
+git clone https://github.com/YOUR_USERNAME/library-system-under-the-hood.git
 cd library-system-from-scratch
 
 # 2. إعداد قاعدة البيانات
