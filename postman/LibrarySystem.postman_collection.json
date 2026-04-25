@@ -1,0 +1,272 @@
+{
+  "info": {
+    "name": "Library System API",
+    "description": "نظام مكتبة مبني من الصفر بدون مكتبات جاهزة",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",      "value": "http://localhost:5000" },
+    { "key": "accessToken",  "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var res = pm.response.json();",
+                "if (res.success) {",
+                "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/refresh",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "Get All Books",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/books?page=1&pageSize=10",
+              "query": [
+                { "key": "page",       "value": "1" },
+                { "key": "pageSize",   "value": "10" },
+                { "key": "search",     "value": "",  "disabled": true },
+                { "key": "categoryId", "value": "",  "disabled": true },
+                { "key": "authorId",   "value": "",  "disabled": true },
+                { "key": "language",   "value": "",  "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Book By Id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/books/1"
+          }
+        },
+        {
+          "name": "Download Book",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/books/1/download",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Create Book [Admin]",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/books",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title",        "value": "Clean Code",  "type": "text" },
+                { "key": "authorId",     "value": "1",           "type": "text" },
+                { "key": "categoryId",   "value": "1",           "type": "text" },
+                { "key": "isbn",         "value": "9780132350884","type": "text" },
+                { "key": "description",  "value": "كتاب عن كتابة كود نظيف", "type": "text" },
+                { "key": "language",     "value": "English",     "type": "text" },
+                { "key": "publishedYear","value": "2008",        "type": "text" },
+                { "key": "bookFile",     "type": "file", "src": "" },
+                { "key": "coverImage",   "type": "file", "src": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Book [Admin]",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/books/1",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Clean Code - Updated\",\n  \"authorId\": 1,\n  \"categoryId\": 1,\n  \"language\": \"English\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Book [Admin]",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/books/1",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authors",
+      "item": [
+        {
+          "name": "Get All Authors",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/authors" }
+        },
+        {
+          "name": "Get Author By Id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/authors/1" }
+        },
+        {
+          "name": "Create Author [Admin]",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/authors",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"روبرت مارتن\",\n  \"bio\": \"مهندس برمجيات أمريكي\",\n  \"nationality\": \"أمريكي\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Author [Admin]",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/authors/1",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"روبرت مارتن\",\n  \"bio\": \"بيو محدّث\",\n  \"nationality\": \"أمريكي\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" }
+        },
+        {
+          "name": "Create Category [Admin]",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"برمجة وتقنية\",\n  \"description\": \"كتب البرمجة\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Get Book Reviews",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/books/1/reviews" }
+        },
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/books/1/reviews",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"كتاب ممتاز جداً!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Review [Admin]",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/reviews/1/approve",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Delete Review [Admin]",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/reviews/1",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        }
+      ]
+    }
+  ]
+}
